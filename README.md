@@ -1,6 +1,14 @@
 # TGAT-Adapt
 
-TGAT-Adapt studies fixed-vocabulary retokenization and selective embedding adaptation in Qwen3-0.6B-Base for English, Japanese, and Turkish. The methods preserve pretrained token IDs and compare original BPE, LangMAP, a morphology-guided boundary reward, and different ways to update tied input and output embeddings.
+TGAT-Adapt studies fixed-vocabulary retokenization, decoding-time morphological boundary rewards, selective tied/untied embedding adaptation, and localized grammatical-target preference reversals across three open-source model families (**Qwen3-0.6B-Base**, **SmolLM2-360M**, and **OLMo-2-0425-1B**) in English, Japanese, and Turkish. All tokenizers preserve pretrained token IDs and exact UTF-8 round-trip decoding, comparing original BPE (`G1`), language-specific LangMAP (`G2`/`G2-rows`), morphology-guided decoding (`G4-morph`), and a fertility-matched shifted-boundary control (`G4-shifted`).
+
+## Models
+
+| Profile | Hugging Face Model | Family | Vocab | Embeddings |
+| --- | --- | --- | ---: | --- |
+| `qwen3-0.6b` | `Qwen/Qwen3-0.6B-Base` | Qwen3 | 151,936 | Tied (`TiedRows`) |
+| `smollm2-360m` | `HuggingFaceTB/SmolLM2-360M` | Llama | 49,152 | Tied (`TiedRows`) |
+| `olmo2-1b` | `allenai/OLMo-2-0425-1B` | OLMo-2 | 100,352 | Untied (`UntiedRows`) |
 
 ## Quick start
 
@@ -189,7 +197,11 @@ bash run-phase2.sh test
 
 ## Upstream sources
 
-The experiments use pinned revisions of [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd) and [LangMAP](https://github.com/cimeister/unimixlm/tree/ec6d1db61f5c1ed374717b1c88af2db54235655d).
+The experiments use pinned revisions of:
+- [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd)
+- [SmolLM2-360M](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/tree/f8027fd0eaeea54caa13c31d31b9fdc459c38b49)
+- [OLMo-2-0425-1B](https://huggingface.co/allenai/OLMo-2-0425-1B/tree/a1847dff35000b4271fa70afc5db10fd29fedbdf)
+- [LangMAP (`unimixlm`)](https://github.com/cimeister/unimixlm/tree/ec6d1db61f5c1ed374717b1c88af2db54235655d)
 
 - Training and language modeling evaluation use [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb) and [FineWeb2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2).
 - Stem-boundary annotations are derived from [Universal Dependencies 2.16](https://hdl.handle.net/11234/1-5901).
