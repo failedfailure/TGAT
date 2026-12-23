@@ -1,6 +1,6 @@
 # TGAT-Adapt
 
-TGAT-Adapt studies fixed-vocabulary retokenization, decoding-time morphological boundary rewards, selective tied/untied embedding adaptation, and localized grammatical-target preference reversals across three open-source model families (**Qwen3-0.6B-Base**, **SmolLM2-360M**, and **OLMo-2-0425-1B**) in English, Japanese, and Turkish. All tokenizers preserve pretrained token IDs and exact UTF-8 round-trip decoding, comparing original BPE (`G1`), language-specific LangMAP (`G2`/`G2-rows`), morphology-guided decoding (`G4-morph`), and a fertility-matched shifted-boundary control (`G4-shifted`).
+TGAT-Adapt studies fixed-vocabulary retokenization, decoding-time morphological boundary rewards, selective tied/untied embedding adaptation, and localized grammatical-target preference reversals across three open-source model families (**Qwen3-0.6B-Base**, **SmolLM2-360M**, and **OLMo-2-0425-1B**) in English, Japanese, and Turkish. All tokenizers preserve pretrained token IDs and exact UTF-8 round-trip decoding. We compare original BPE (`G1`), language-specific LangMAP (`G2`/`G2-rows`), morphology-guided decoding (`G4-morph`), and a fertility-matched shifted-boundary control (`G4-shifted`).
 
 ## Models
 
@@ -154,13 +154,13 @@ bash run-local.sh turkish-reward execute
 bash run-local.sh turkish-reward fp32
 ```
 
-The GPU steps require the `tgat-phase1:cu128` image and the restored Qwen cache, LangMAP artifacts, and three G4 checkpoints. `turkish-reward prepare` can freeze paths and coverage before the forward pass. `execute` scores the guided and zero-reward target paths in both BF16 layouts and resumes from completed seeds. `fp32` repeats stable flips in both layouts with the BF16-effective tied rows held fixed. To rerun forwards from the supplement, copy `extensions/multiblimp-tr` to the writable results directory and let the launcher create a new `extensions/multiblimp-tr-reward-only` directory.
+The GPU steps require the `tgat-phase1:cu128` image and the restored Qwen cache, LangMAP artifacts, and three G4 checkpoints. `turkish-reward prepare` can freeze paths and coverage before the forward pass. `execute` scores the guided and zero-reward target paths in both BF16 layouts and resumes from completed seeds. `fp32` repeats stable flips in both layouts with the BF16-effective tied rows held fixed. To rerun the forward passes from the supplement, copy `extensions/multiblimp-tr` to the writable results directory and let the launcher create a new `extensions/multiblimp-tr-reward-only` directory.
 
 With both sentence token counts fixed, the shared-word swap moves both scores in the same direction in 95.2% of observations, versus 33.2% for the target swap. The reward ablation changes a target path on 20 of 1,082 annotated pairs. It yields 3/53 stable reversals from one pair, all confirmed in FP32, and 0/9 in the subset that preserves both sentence token counts.
 
-## Phase 2: Cross-Family Replication and Mechanistic Prior Controls
+## Phase 2: cross-family replication and mechanistic prior controls
 
-The Phase 2 pipeline (`tgat_phase2/`, `tgat_phase1/prior_controls.py`, and `reproduction/`) extends the frozen Qwen3-0.6B-Base benchmark to two additional ungated open model families—**SmolLM2-360M** (`HuggingFaceTB/SmolLM2-360M`, Llama family, 49k tied vocabulary) and **OLMo-2-1B** (`allenai/OLMo-2-0425-1B`, OLMo2 family, 100k untied vocabulary)—and adds fertility-matched shifted-boundary controls (`R_shifted`) plus offline whole-word splitting attribution.
+The Phase 2 pipeline (`tgat_phase2/`, `tgat_phase1/prior_controls.py`, and `reproduction/`) extends the frozen Qwen3-0.6B-Base benchmark to two additional ungated open model families—**SmolLM2-360M** (`HuggingFaceTB/SmolLM2-360M`, Llama family, 49k tied vocabulary) and **OLMo-2-0425-1B** (`allenai/OLMo-2-0425-1B`, OLMo-2 family, 100k untied vocabulary)—and adds fertility-matched shifted-boundary controls (`R_shifted`) plus offline whole-word splitting attribution.
 
 ```bash
 # 1. Qwen3-0.6B offline whole-word splitting attribution & shifted prior control
@@ -198,10 +198,13 @@ bash run-phase2.sh test
 ## Upstream sources
 
 The experiments use pinned revisions of:
+
 - [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base/tree/da87bfb608c14b7cf20ba1ce41287e8de496c0cd)
 - [SmolLM2-360M](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/tree/f8027fd0eaeea54caa13c31d31b9fdc459c38b49)
 - [OLMo-2-0425-1B](https://huggingface.co/allenai/OLMo-2-0425-1B/tree/a1847dff35000b4271fa70afc5db10fd29fedbdf)
 - [LangMAP (`unimixlm`)](https://github.com/cimeister/unimixlm/tree/ec6d1db61f5c1ed374717b1c88af2db54235655d)
+
+Datasets and benchmarks:
 
 - Training and language modeling evaluation use [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb) and [FineWeb2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2).
 - Stem-boundary annotations are derived from [Universal Dependencies 2.16](https://hdl.handle.net/11234/1-5901).
